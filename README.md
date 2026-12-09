@@ -1,13 +1,58 @@
 # Purplelink Citation Gap for Zotero
 
-A Zotero plugin (Zotero 7 through 10) that runs [Purplelink's Citation Gap](https://purplelink.llc/tools/citation-gap/)
-check on a manuscript directly from your library, instead of downloading the
-PDF and re-uploading it through the browser.
+This Zotero plugin checks a manuscript for missing citations without leaving your library. Right-click an item with a PDF, choose **Check for citation gaps (Purplelink)**, and the report comes back as a note on that item: recent and related work the manuscript probably should cite, found with [Purplelink's Citation Gap](https://purplelink.llc/tools/citation-gap/?utm_source=github&utm_medium=referral&utm_campaign=hub-zotero-readme&utm_content=zotero-readme-github-261209) check. It is for researchers who keep their drafts and references in Zotero and want the check before submission.
 
-Right-click any library item with a PDF attachment → **Check for citation
-gaps (Purplelink)** → the result comes back as a note attached to the item.
+Each check uses one Citation Gap token ($3, one manuscript per token, bought on purplelink.llc). The plugin itself is free and has no checkout.
 
-## Status
+## Install
+
+Works with Zotero 7 through 10. Tested on macOS with Zotero 9.0.4 and 10.0.8 (see Testing notes); not yet tested on Windows or Linux.
+
+1. Download `purplelink-citation-gap.xpi` from the [latest release](../../releases/latest).
+2. In Zotero, open **Tools > Plugins**, click the gear button, choose **Install Plugin From File...**, and pick the `.xpi`.
+3. Buy a scan on the [Citation Gap page](https://purplelink.llc/tools/citation-gap/?utm_source=github&utm_medium=referral&utm_campaign=hub-zotero-readme-buy&utm_content=zotero-readme-buy-github-261209), then paste the Citation Gap token from your purchase receipt email into the plugin's pane in Zotero's settings.
+
+Zotero checks this repository's `update.json` for new versions, so later releases install on their own.
+
+## Use
+
+Right-click a library item that has a stored PDF attachment and choose **Check for citation gaps (Purplelink)**. The PDF is uploaded to Purplelink's backend (the same one the web page uses), and the report is attached as a child note when it is ready.
+
+Related: [Paper Review](https://purplelink.llc/tools/paper-review/?utm_source=github&utm_medium=referral&utm_campaign=hub-zotero-readme-pr&utm_content=zotero-readme-pr-github-261209), a full pre-submission review of the same manuscript, from $14.
+
+## How it works
+
+- No new backend — this is a thin client over the same `/citation-gap/submit`
+  and `/paper-review/status` endpoints the web upload flow at
+  purplelink.llc/tools/citation-gap/ already uses (see
+  `backend/app.py` in the main Purplelink repo).
+- The token is a normal Citation Gap purchase token, pasted into the plugin's
+  preferences pane. This plugin doesn't do checkout — buy the token on the
+  website first, same as any other Citation Gap customer.
+- The PDF is read straight off disk (`IOUtils.read` on the attachment's
+  file path) and uploaded as multipart form data — nothing is sent
+  anywhere except Purplelink's existing backend.
+- On completion, the Markdown report is attached as a child note on the
+  original item (currently as escaped plain text in a `<pre>` block — no
+  Markdown-to-HTML rendering yet, see Known limitations).
+
+## Known limitations (v0.1)
+
+- **No Markdown rendering.** The report note shows raw Markdown source in a
+  `<pre>` block rather than rendered HTML. Fine to read, not pretty.
+- **One PDF per item.** If an item has multiple PDF attachments, the first
+  one found is used — no picker.
+- **No in-plugin purchase flow.** Users still buy their token on the
+  website. An in-Zotero checkout is out of scope for v0.1.
+- **Distribution.** Not yet submitted to
+  [MohamedElashri/awesome-zotero](https://github.com/MohamedElashri/awesome-zotero)
+  or any plugin directory. The source is public at
+  [purplelink-llc/purplelink-zotero](https://github.com/purplelink-llc/purplelink-zotero),
+  and the `.xpi` ships on its GitHub releases page, with `update.json`
+  for Zotero's own update check — see
+  `docs/zotero-plugin-and-directory-scoping.md` in the main repo.
+
+## Testing notes
 
 **v0.1.1 — installs and runs on Zotero 10.0.8 (tested 2026-11-09, see below).
 First end-to-end tested against a real Zotero 9.0.4 install and the live
@@ -64,38 +109,6 @@ Still open before wider distribution:
 2. Not tested on Windows/Linux, or against a linked (not stored) PDF
    attachment.
 3. No real users yet — this has only been run by the developer.
-
-## How it works
-
-- No new backend — this is a thin client over the same `/citation-gap/submit`
-  and `/paper-review/status` endpoints the web upload flow at
-  purplelink.llc/tools/citation-gap/ already uses (see
-  `backend/app.py` in the main Purplelink repo).
-- The token is a normal Citation Gap purchase token, pasted into the plugin's
-  preferences pane. This plugin doesn't do checkout — buy the token on the
-  website first, same as any other Citation Gap customer.
-- The PDF is read straight off disk (`IOUtils.read` on the attachment's
-  file path) and uploaded as multipart form data — nothing is sent
-  anywhere except Purplelink's existing backend.
-- On completion, the Markdown report is attached as a child note on the
-  original item (currently as escaped plain text in a `<pre>` block — no
-  Markdown-to-HTML rendering yet, see Known limitations).
-
-## Known limitations (v0.1)
-
-- **No Markdown rendering.** The report note shows raw Markdown source in a
-  `<pre>` block rather than rendered HTML. Fine to read, not pretty.
-- **One PDF per item.** If an item has multiple PDF attachments, the first
-  one found is used — no picker.
-- **No in-plugin purchase flow.** Users still buy their token on the
-  website. An in-Zotero checkout is out of scope for v0.1.
-- **Distribution.** Not yet submitted to
-  [MohamedElashri/awesome-zotero](https://github.com/MohamedElashri/awesome-zotero)
-  or any plugin directory. The source is public at
-  [purplelink-llc/purplelink-zotero](https://github.com/purplelink-llc/purplelink-zotero),
-  and the `.xpi` ships on its GitHub releases page, with `update.json`
-  for Zotero's own update check — see
-  `docs/zotero-plugin-and-directory-scoping.md` in the main repo.
 
 ## Development
 
