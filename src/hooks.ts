@@ -35,7 +35,7 @@ async function onMainWindowLoad(win: _ZoteroTypes.MainWindow): Promise<void> {
     `${addon.data.config.addonRef}-mainWindow.ftl`,
   );
 
-  CitationGapFactory.registerRightClickMenuItem();
+  CitationGapFactory.registerRightClickMenuItem(win);
 }
 
 async function onMainWindowUnload(win: Window): Promise<void> {
