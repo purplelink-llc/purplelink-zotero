@@ -14,14 +14,30 @@ const POLL_INTERVAL_MS = 4000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes — generous; the web UI's own polling has no hard cap
 
 export class CitationGapFactory {
-  static registerRightClickMenuItem() {
-    ztoolkit.Menu.register("item", {
-      tag: "menuitem",
-      id: "zotero-itemmenu-purplelink-citationgap",
-      label: getString("menuitem-label"),
-      commandListener: () => CitationGapFactory.checkSelectedItem(),
-      icon: `chrome://${addon.data.config.addonRef}/content/icons/favicon@0.5x.png`,
-    });
+  // zotero-plugin-toolkit 6 removed its Menu helper. The item is added to the
+  // item context menu through the UI helper instead, which works on Zotero 7
+  // to 9 and removes the element again in ztoolkit.unregisterAll().
+  static registerRightClickMenuItem(win: _ZoteroTypes.MainWindow) {
+    const menu = win.document.getElementById("zotero-itemmenu");
+    if (!menu) return;
+    ztoolkit.UI.appendElement(
+      {
+        tag: "menuitem",
+        id: "zotero-itemmenu-purplelink-citationgap",
+        classList: ["menuitem-iconic"],
+        attributes: {
+          label: getString("menuitem-label"),
+          image: `chrome://${addon.data.config.addonRef}/content/icons/favicon@0.5x.png`,
+        },
+        listeners: [
+          {
+            type: "command",
+            listener: () => CitationGapFactory.checkSelectedItem(),
+          },
+        ],
+      },
+      menu,
+    );
   }
 
   static async checkSelectedItem() {
